@@ -82,4 +82,6 @@ npm run build
 
 ## Licencia
 
-Este proyecto se distribuye bajo términos de código abierto para uso personal y profesional libre.
+Este proyecto se distribuye bajo la [licencia MIT](LICENSE): puedes usarlo, modificarlo y compartirlo libremente, también con fines comerciales, manteniendo el aviso de copyright. Se ofrece "tal cual", sin garantía de ningún tipo.
+
+Las librerías incluidas conservan sus propias licencias: PDF.js (Apache 2.0, `vendor/pdfjs/LICENSE`), jsPDF (MIT, `vendor/jspdf/LICENSE`) y las fuentes Inter y JetBrains Mono (SIL OFL 1.1, `assets/fonts/`).
