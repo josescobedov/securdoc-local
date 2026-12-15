@@ -3,97 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SecurDoc Local - Blanco y Negro + Marca de Agua PDF</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- PDF.js para renderizado local de PDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <!-- jsPDF para generación local de PDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <!-- Fuentes modernas -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        oled: '#000000',
-                        surface: '#0A0A0A',
-                        panel: '#121212',
-                        borderDark: '#222222',
-                        emeraldNeon: '#00FF66',
-                        emeraldDim: 'rgba(0, 255, 102, 0.12)',
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        body {
-            background-color: #000000;
-            color: #F3F4F6;
-            font-family: 'Inter', sans-serif;
-            overflow-x: hidden;
-        }
-
-        /* Estilo técnico personalizado para sliders */
-        input[type="range"] {
-            -webkit-appearance: none;
-            appearance: none;
-            background: #222222;
-            height: 6px;
-            border-radius: 999px;
-            outline: none;
-        }
-
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #00FF66;
-            cursor: pointer;
-            box-shadow: 0 0 10px rgba(0, 255, 102, 0.5);
-            transition: transform 0.15s ease;
-        }
-
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.15);
-        }
-
-        input[type="range"]::-moz-range-thumb {
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #00FF66;
-            cursor: pointer;
-            border: none;
-            box-shadow: 0 0 10px rgba(0, 255, 102, 0.5);
-        }
-
-        /* Scrollbar sutil */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #000000;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #262626;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #00FF66;
-        }
-    </style>
+    <!--
+        Política de seguridad: la página solo puede cargar sus propios archivos y NO puede
+        conectarse a ningún servidor (connect-src 'none'), ni enviar formularios, ni cargar
+        scripts externos o en línea. Así ningún documento puede salir del navegador.
+    -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; manifest-src 'none'; require-trusted-types-for 'script'; trusted-types default">
+    <meta name="referrer" content="no-referrer">
+    <meta name="description" content="Protege y reduce el peso de documentos (DNI, pasaporte, PDF) directamente en tu navegador: blanco y negro, marca de agua y compresión sin subir nada a ningún servidor.">
+    <title>SecurDoc Local - Blanco y Negro, Marca de Agua y Compresión</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/app.css">
+    <!-- Librerías incluidas en el propio repositorio (sin CDN) -->
+    <script src="vendor/pdfjs/pdf.min.js" defer></script>
+    <script src="vendor/jspdf/jspdf.umd.min.js" defer></script>
+    <script src="assets/app.js" defer></script>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-emeraldNeon selection:text-black">
 
@@ -111,20 +35,20 @@
                 </div>
             </div>
 
-            <!-- Indicador de Privacidad 100% Local -->
+            <!-- Indicador de Privacidad: todo se procesa en el dispositivo -->
             <div class="flex items-center space-x-2 bg-panel border border-borderDark px-3 py-1.5 rounded-full">
                 <span class="relative flex h-2.5 w-2.5">
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emeraldNeon opacity-75"></span>
                     <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emeraldNeon"></span>
                 </span>
-                <span class="text-xs font-mono text-gray-300 hidden sm:inline">Procesamiento 100% Local (Sin conexión)</span>
-                <span class="text-xs font-mono text-gray-300 sm:hidden">100% Local</span>
+                <span class="text-xs font-mono text-gray-300 hidden sm:inline">Operaciones 100% en local · Nada se sube</span>
+                <span class="text-xs font-mono text-gray-300 sm:hidden">100% en local</span>
             </div>
         </div>
     </header>
 
     <!-- Notificación / Mensaje de Estado Flotante -->
-    <div id="toastMessage" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toastMessage" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
         <div class="bg-panel border border-emeraldNeon/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-3">
             <svg class="w-5 h-5 text-emeraldNeon shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
@@ -146,17 +70,20 @@
                     <span id="pageCountBadge" class="text-emeraldNeon hidden">0 págs</span>
                 </h2>
                 
-                <label id="dropZone" for="fileInput" class="border-2 border-dashed border-borderDark hover:border-emeraldNeon/70 bg-surface/50 rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group">
+                <label id="dropZone" for="fileInput" tabindex="0" role="button" aria-label="Seleccionar PDF o imágenes" class="border-2 border-dashed border-borderDark hover:border-emeraldNeon/70 bg-surface/50 rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group">
                     <div class="w-12 h-12 rounded-full bg-panel border border-borderDark group-hover:border-emeraldNeon/50 flex items-center justify-center mb-3 transition-colors">
                         <svg class="w-6 h-6 text-gray-400 group-hover:text-emeraldNeon transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
                         </svg>
                     </div>
                     <p class="text-sm font-medium text-white mb-1">Selecciona tu PDF o Imágenes</p>
-                    <p class="text-xs text-gray-500">Soporta PDF multipágina, JPG y PNG</p>
+                    <p class="text-xs text-gray-500">PDF multipágina, JPG, PNG o WebP</p>
                     <input type="file" id="fileInput" accept="application/pdf,image/jpeg,image/png,image/webp" multiple class="hidden">
                 </label>
-                <div id="fileNameDisplay" class="mt-3 text-xs font-mono text-emeraldNeon truncate hidden"></div>
+                <div id="loadedInfo" class="mt-3 flex items-center justify-between gap-3 hidden">
+                    <div id="fileNameDisplay" class="text-xs font-mono text-emeraldNeon truncate"></div>
+                    <button type="button" id="clearBtn" class="shrink-0 text-[11px] font-mono px-2 py-1 rounded-lg border border-borderDark text-gray-400 hover:text-red-400 hover:border-red-400/60 transition-colors">Borrar documento</button>
+                </div>
             </div>
 
             <!-- 2. Filtro Blanco y Negro -->
@@ -169,7 +96,7 @@
                     </label>
                 </div>
 
-                <div>
+                <div id="bwControls" class="transition-opacity">
                     <div class="flex justify-between text-xs mb-1.5">
                         <span class="text-gray-400">Contraste (Legibilidad)</span>
                         <span id="contrastVal" class="font-mono text-emeraldNeon">110%</span>
@@ -180,8 +107,16 @@
 
             <!-- 3. Marca de Agua Diagonal -->
             <div class="bg-panel border border-borderDark rounded-2xl p-5 space-y-4">
-                <h2 class="text-xs font-mono uppercase tracking-wider text-gray-400">03. Marca de Agua Diagonal</h2>
-                
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-mono uppercase tracking-wider text-gray-400">03. Marca de Agua Diagonal</h2>
+                    <label class="inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="watermarkToggle" checked aria-label="Activar marca de agua" class="sr-only peer">
+                        <div class="w-9 h-5 bg-borderDark peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-black after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-300 peer-checked:after:bg-black after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emeraldNeon relative"></div>
+                    </label>
+                </div>
+
+                <div id="watermarkControls" class="space-y-4 transition-opacity">
+
                 <!-- Campo de Texto -->
                 <div>
                     <label for="watermarkText" class="block text-xs text-gray-400 mb-1.5">Texto de la marca</label>
@@ -223,6 +158,46 @@
                         <div class="w-8 h-4 bg-borderDark peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-black after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-300 peer-checked:after:bg-black after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emeraldNeon relative"></div>
                     </label>
                 </div>
+                </div>
+            </div>
+
+            <!-- 4. Formato y Peso -->
+            <div class="bg-panel border border-borderDark rounded-2xl p-5 space-y-4">
+                <h2 class="text-xs font-mono uppercase tracking-wider text-gray-400">04. Formato y Peso</h2>
+
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1.5">Descargar como</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="formatPdfBtn" class="px-3 py-2 rounded-xl text-xs font-medium border transition-all">PDF</button>
+                        <button type="button" id="formatJpgBtn" class="px-3 py-2 rounded-xl text-xs font-medium border transition-all">Imagen JPG</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1.5">Calidad</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" data-quality="alta" class="quality-btn px-2 py-2 rounded-xl text-xs font-medium border transition-all">Alta</button>
+                        <button type="button" data-quality="media" class="quality-btn px-2 py-2 rounded-xl text-xs font-medium border transition-all">Media</button>
+                        <button type="button" data-quality="ligera" class="quality-btn px-2 py-2 rounded-xl text-xs font-medium border transition-all">Ligera</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="maxSizeSelect" class="block text-xs text-gray-400 mb-1.5">Peso máximo total</label>
+                    <select id="maxSizeSelect" class="w-full bg-surface border border-borderDark focus:border-emeraldNeon rounded-xl px-3.5 py-2.5 text-sm text-white font-mono outline-none transition-colors">
+                        <option value="0">Sin límite</option>
+                        <option value="5242880">5 MB</option>
+                        <option value="2097152">2 MB</option>
+                        <option value="1048576">1 MB</option>
+                        <option value="512000">500 KB</option>
+                        <option value="204800">200 KB</option>
+                    </select>
+                </div>
+
+                <div class="rounded-xl bg-surface border border-borderDark px-3.5 py-3 text-xs font-mono space-y-1">
+                    <div class="flex justify-between"><span class="text-gray-400">Original</span><span id="origSizeVal" class="text-gray-300">—</span></div>
+                    <div class="flex justify-between"><span class="text-gray-400">Resultado aprox.</span><span id="resultSizeVal" class="text-emeraldNeon">—</span></div>
+                </div>
             </div>
 
             <!-- Botón de Exportación -->
@@ -230,7 +205,7 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                 </svg>
-                <span>Descargar PDF Protegido</span>
+                <span id="downloadBtnLabel">Descargar PDF</span>
             </button>
 
         </aside>
@@ -257,7 +232,7 @@
                     </div>
                     <h3 class="text-sm font-semibold text-gray-300 mb-1">Ningún documento cargado</h3>
                     <p class="text-xs text-gray-500 leading-relaxed">
-                        Sube el PDF o las fotos de tu DNI en el panel izquierdo. Todo el procesamiento se realiza en la memoria de tu navegador sin conexión externa.
+                        Sube el PDF o las fotos de tu DNI en el panel izquierdo. Todo se procesa en la memoria de tu navegador: el documento nunca se envía a ningún servidor.
                     </p>
                 </div>
 
@@ -266,474 +241,5 @@
 
     </main>
 
-    <script>
-        // Configuración del worker de PDF.js vía CDN fiable
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-        // Estado de la aplicación
-        const state = {
-            rawPages: [], // Almacena objetos { imageData: ImageData, width: number, height: number } originales en alta resolución
-            fileName: 'documento_protegido',
-            bwEnabled: true,
-            contrast: 110,
-            watermarkText: 'Texto',
-            pattern: 'single', // 'single' | 'tiled'
-            opacity: 0.28,
-            fontSize: 95,
-            autoFit: true,
-            multiLine: false
-        };
-
-        // Referencias DOM
-        const fileInput = document.getElementById('fileInput');
-        const dropZone = document.getElementById('dropZone');
-        const fileNameDisplay = document.getElementById('fileNameDisplay');
-        const pageCountBadge = document.getElementById('pageCountBadge');
-        const statusIndicator = document.getElementById('statusIndicator');
-        const previewContainer = document.getElementById('previewContainer');
-        const emptyState = document.getElementById('emptyState');
-
-        const bwToggle = document.getElementById('bwToggle');
-        const contrastSlider = document.getElementById('contrastSlider');
-        const contrastVal = document.getElementById('contrastVal');
-
-        const watermarkText = document.getElementById('watermarkText');
-        const patternSingleBtn = document.getElementById('patternSingleBtn');
-        const patternTiledBtn = document.getElementById('patternTiledBtn');
-        const sizeSlider = document.getElementById('sizeSlider');
-        const sizeVal = document.getElementById('sizeVal');
-        const fitDiagonalBtn = document.getElementById('fitDiagonalBtn');
-        const multiLineToggle = document.getElementById('multiLineToggle');
-        const downloadPdfBtn = document.getElementById('downloadPdfBtn');
-
-        // Función auxiliar para notificaciones sin alert()
-        function showToast(msg) {
-            const toast = document.getElementById('toastMessage');
-            const toastText = document.getElementById('toastText');
-            toastText.textContent = msg;
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
-        }
-
-        // Eventos de Drag & Drop
-        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-            dropZone.addEventListener(eventName, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-            }, false);
-        });
-
-        ['dragenter', 'dragover'].forEach(eventName => {
-            dropZone.addEventListener(eventName, () => {
-                dropZone.classList.add('border-emeraldNeon', 'bg-emeraldDim');
-            }, false);
-        });
-
-        ['dragleave', 'drop'].forEach(eventName => {
-            dropZone.addEventListener(eventName, () => {
-                dropZone.classList.remove('border-emeraldNeon', 'bg-emeraldDim');
-            }, false);
-        });
-
-        dropZone.addEventListener('drop', (e) => {
-            const files = e.dataTransfer.files;
-            if (files && files.length > 0) {
-                handleFiles(files);
-            }
-        });
-
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files && e.target.files.length > 0) {
-                handleFiles(e.target.files);
-            }
-        });
-
-        // Procesamiento inicial de archivos (PDF o Imágenes)
-        async function handleFiles(files) {
-            try {
-                statusIndicator.textContent = 'Cargando en memoria local...';
-                statusIndicator.className = 'text-xs font-mono text-emeraldNeon animate-pulse';
-                state.rawPages = [];
-
-                const firstFile = files[0];
-                state.fileName = firstFile.name.replace(/\.[^/.]+$/, "");
-                fileNameDisplay.textContent = files.length > 1 
-                    ? `${files.length} archivos seleccionados` 
-                    : `Archivo: ${firstFile.name}`;
-                fileNameDisplay.classList.remove('hidden');
-
-                for (let i = 0; i < files.length; i++) {
-                    const file = files[i];
-                    if (file.type === 'application/pdf') {
-                        await extractPdfPages(file);
-                    } else if (file.type.startsWith('image/')) {
-                        await extractImagePage(file);
-                    }
-                }
-
-                if (state.rawPages.length > 0) {
-                    pageCountBadge.textContent = `${state.rawPages.length} ${state.rawPages.length === 1 ? 'pág' : 'págs'}`;
-                    pageCountBadge.classList.remove('hidden');
-                    enableDownloadButton();
-                    renderAllPages();
-                    showToast(`${state.rawPages.length} página(s) lista(s) en local`);
-                } else {
-                    statusIndicator.textContent = 'Formato no compatible';
-                    statusIndicator.className = 'text-xs font-mono text-red-400';
-                }
-            } catch (error) {
-                console.error('Error procesando archivo:', error);
-                statusIndicator.textContent = 'Error al leer documento';
-                statusIndicator.className = 'text-xs font-mono text-red-400';
-                showToast('Error al procesar el archivo. Verifica que no tenga contraseña.');
-            }
-        }
-
-        // Renderiza páginas de PDF en alta resolución (escala 2.0) y guarda sus píxeles base
-        async function extractPdfPages(file) {
-            const arrayBuffer = await file.arrayBuffer();
-            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-
-            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-                const page = await pdf.getPage(pageNum);
-                // Escala 2.2 para asegurar nitidez en textos pequeños del DNI al exportar
-                const viewport = page.getViewport({ scale: 2.2 });
-
-                const offscreenCanvas = document.createElement('canvas');
-                offscreenCanvas.width = viewport.width;
-                offscreenCanvas.height = viewport.height;
-                const ctx = offscreenCanvas.getContext('2d', { willReadFrequently: true });
-
-                await page.render({
-                    canvasContext: ctx,
-                    viewport: viewport
-                }).promise;
-
-                const imageData = ctx.getImageData(0, 0, offscreenCanvas.width, offscreenCanvas.height);
-                state.rawPages.push({
-                    imageData,
-                    width: offscreenCanvas.width,
-                    height: offscreenCanvas.height
-                });
-            }
-        }
-
-        // Carga imágenes (JPG/PNG) como páginas
-        function extractImagePage(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        // Limitar ancho máximo excesivo manteniendo alta calidad (máx 2200px)
-                        let w = img.width;
-                        let h = img.height;
-                        const maxDim = 2200;
-                        if (w > maxDim || h > maxDim) {
-                            const ratio = Math.min(maxDim / w, maxDim / h);
-                            w = Math.round(w * ratio);
-                            h = Math.round(h * ratio);
-                        }
-
-                        const offscreenCanvas = document.createElement('canvas');
-                        offscreenCanvas.width = w;
-                        offscreenCanvas.height = h;
-                        const ctx = offscreenCanvas.getContext('2d', { willReadFrequently: true });
-                        ctx.drawImage(img, 0, 0, w, h);
-
-                        const imageData = ctx.getImageData(0, 0, w, h);
-                        state.rawPages.push({ imageData, width: w, height: h });
-                        resolve();
-                    };
-                    img.onerror = reject;
-                    img.src = event.target.result;
-                };
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
-        }
-
-        // Aplica filtros a nivel de píxel y dibuja la marca de agua en cada canvas
-        function renderAllPages() {
-            if (state.rawPages.length === 0) return;
-
-            previewContainer.innerHTML = '';
-
-            state.rawPages.forEach((pageObj, index) => {
-                const wrapper = document.createElement('div');
-                wrapper.className = 'w-full flex flex-col items-center space-y-2';
-
-                const label = document.createElement('div');
-                label.className = 'w-full max-w-2xl flex justify-between items-center text-xs font-mono text-gray-500 px-1';
-                label.innerHTML = `<span>Página ${index + 1} de ${state.rawPages.length}</span><span>${pageObj.width} × ${pageObj.height} px</span>`;
-
-                const canvas = document.createElement('canvas');
-                canvas.width = pageObj.width;
-                canvas.height = pageObj.height;
-                canvas.className = 'w-full max-w-2xl h-auto rounded-xl border border-borderDark shadow-2xl bg-white';
-                canvas.dataset.pageIndex = index;
-
-                const ctx = canvas.getContext('2d');
-
-                // Clonar píxeles originales para manipulación no destructiva
-                const outputData = new ImageData(
-                    new Uint8ClampedArray(pageObj.imageData.data),
-                    pageObj.width,
-                    pageObj.height
-                );
-
-                // Aplicar filtro Blanco y Negro + Contraste a nivel de píxel
-                if (state.bwEnabled) {
-                    const data = outputData.data;
-                    const contrastFactor = state.contrast / 100;
-
-                    for (let i = 0; i < data.length; i += 4) {
-                        // Fórmula de luminancia perceptual Rec. 709
-                        let gray = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
-                        
-                        // Aplicar ajuste de contraste centrado en gris medio (128)
-                        gray = ((gray - 128) * contrastFactor) + 128;
-                        gray = Math.max(0, Math.min(255, gray));
-
-                        data[i] = gray;     // R
-                        data[i + 1] = gray; // G
-                        data[i + 2] = gray; // B
-                    }
-                }
-
-                ctx.putImageData(outputData, 0, 0);
-
-                // Dibujar Marca de Agua Diagonal si hay texto
-                if (state.watermarkText.trim().length > 0) {
-                    drawDiagonalWatermark(ctx, pageObj.width, pageObj.height);
-                }
-
-                wrapper.appendChild(label);
-                wrapper.appendChild(canvas);
-                previewContainer.appendChild(wrapper);
-            });
-
-            statusIndicator.textContent = 'Vista previa actualizada';
-            statusIndicator.className = 'text-xs font-mono text-emeraldNeon';
-        }
-
-        // Divide el texto en 2 líneas equilibradas si está activado el modo multilínea
-        function getWatermarkLines(text) {
-            const trimmed = text.trim();
-            if (!state.multiLine || trimmed.length < 12) {
-                return [trimmed];
-            }
-            const mid = Math.floor(trimmed.length / 2);
-            let splitIndex = trimmed.lastIndexOf(' ', mid);
-            if (splitIndex === -1) {
-                splitIndex = trimmed.indexOf(' ', mid);
-            }
-            if (splitIndex === -1) {
-                return [trimmed];
-            }
-            return [
-                trimmed.slice(0, splitIndex).trim(),
-                trimmed.slice(splitIndex + 1).trim()
-            ];
-        }
-
-        // Dibuja la marca de agua en diagonal (-35 grados) en modo único o mosaico
-        function drawDiagonalWatermark(ctx, width, height) {
-            ctx.save();
-
-            const lines = getWatermarkLines(state.watermarkText);
-            const longestLine = lines.reduce((a, b) => a.length > b.length ? a : b, '');
-            const angle = -Math.atan2(height, width); // Ángulo exacto de la diagonal del documento
-
-            // Escalar tamaño de fuente proporcionalmente al ancho real del canvas (referencia 1000px)
-            const scaleFactor = width / 1000;
-            let effectiveFontSize = Math.max(14, Math.round(state.fontSize * scaleFactor));
-
-            // Si está activo el auto-ajuste a diagonal, calculamos el tamaño exacto de esquina a esquina
-            if (state.autoFit && state.pattern === 'single') {
-                const diagonalLength = Math.sqrt(width * width + height * height) * 0.88;
-                const testSize = 100;
-                ctx.font = `700 ${testSize}px "Inter", Arial, sans-serif`;
-                const measuredWidth = ctx.measureText(longestLine).width || 1;
-                effectiveFontSize = Math.max(16, Math.round((diagonalLength / measuredWidth) * testSize));
-                
-                // Sincronizar el slider visualmente con el valor equivalente
-                const equivalentSliderVal = Math.min(300, Math.max(16, Math.round(effectiveFontSize / scaleFactor)));
-                sizeSlider.value = equivalentSliderVal;
-                sizeVal.textContent = `${equivalentSliderVal} px (Auto)`;
-            }
-
-            ctx.font = `700 ${effectiveFontSize}px "Inter", Arial, sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-
-            const lineHeight = effectiveFontSize * 1.18;
-
-            if (state.pattern === 'single') {
-                ctx.translate(width / 2, height / 2);
-                ctx.rotate(angle);
-
-                // Halo blanco sutil detrás del texto para garantizar legibilidad sobre zonas oscuras y claras
-                ctx.lineWidth = Math.max(2, effectiveFontSize * 0.06);
-                ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(0.85, state.opacity * 1.2)})`;
-                ctx.fillStyle = `rgba(15, 15, 15, ${state.opacity})`;
-
-                const totalHeight = (lines.length - 1) * lineHeight;
-                lines.forEach((line, idx) => {
-                    const yOffset = (idx * lineHeight) - (totalHeight / 2);
-                    ctx.strokeText(line, 0, yOffset);
-                    ctx.fillText(line, 0, yOffset);
-                });
-            } else {
-                // Patrón mosaico repetido cubriendo toda la diagonal del documento
-                const maxLineWidth = Math.max(...lines.map(l => ctx.measureText(l).width));
-                const stepX = maxLineWidth + (effectiveFontSize * 1.6);
-                const stepY = (lines.length * lineHeight) + (effectiveFontSize * 2.4);
-                const diagonal = Math.sqrt(width * width + height * height);
-
-                ctx.translate(width / 2, height / 2);
-                ctx.rotate(-35 * (Math.PI / 180));
-
-                ctx.lineWidth = Math.max(1.5, effectiveFontSize * 0.05);
-                ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(0.8, state.opacity * 1.1)})`;
-                ctx.fillStyle = `rgba(15, 15, 15, ${state.opacity})`;
-
-                let rowIndex = 0;
-                for (let y = -diagonal; y <= diagonal; y += stepY) {
-                    const offsetX = (rowIndex % 2 === 0) ? 0 : stepX / 2;
-                    for (let x = -diagonal; x <= diagonal; x += stepX) {
-                        lines.forEach((line, lIdx) => {
-                            const yLineOffset = y + (lIdx * lineHeight);
-                            ctx.strokeText(line, x + offsetX, yLineOffset);
-                            ctx.fillText(line, x + offsetX, yLineOffset);
-                        });
-                    }
-                    rowIndex++;
-                }
-            }
-
-            ctx.restore();
-        }
-
-        // Habilitar botón de descarga
-        function enableDownloadButton() {
-            downloadPdfBtn.disabled = false;
-            downloadPdfBtn.className = 'w-full py-3.5 px-5 rounded-2xl font-semibold text-sm flex items-center justify-center space-x-2 transition-all bg-emeraldNeon hover:brightness-110 text-black cursor-pointer shadow-[0_0_20px_rgba(0,255,102,0.25)]';
-        }
-
-        // Exportar todos los canvas procesados a un único PDF local usando jsPDF
-        downloadPdfBtn.addEventListener('click', () => {
-            const canvases = previewContainer.querySelectorAll('canvas');
-            if (canvases.length === 0) return;
-
-            try {
-                statusIndicator.textContent = 'Generando PDF...';
-                const { jsPDF } = window.jspdf;
-                let pdf = null;
-
-                canvases.forEach((canvas, idx) => {
-                    const imgWidth = canvas.width;
-                    const imgHeight = canvas.height;
-                    const orientation = imgWidth > imgHeight ? 'l' : 'p';
-
-                    if (idx === 0) {
-                        pdf = new jsPDF({
-                            orientation: orientation,
-                            unit: 'px',
-                            format: [imgWidth, imgHeight],
-                            compress: true
-                        });
-                    } else {
-                        pdf.addPage([imgWidth, imgHeight], orientation);
-                    }
-
-                    // JPEG calidad 0.92 ofrece nitidez perfecta para DNI con peso ligero para email
-                    const imgData = canvas.toDataURL('image/jpeg', 0.92);
-                    pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight, undefined, 'FAST');
-                });
-
-                const finalFileName = `${state.fileName}_BN_protegido.pdf`;
-                pdf.save(finalFileName);
-
-                statusIndicator.textContent = 'PDF descargado';
-                showToast(`Descargado: ${finalFileName}`);
-            } catch (err) {
-                console.error('Error al generar PDF:', err);
-                showToast('Error al exportar el PDF.');
-            }
-        });
-
-        // Listeners de Controles en Tiempo Real
-        bwToggle.addEventListener('change', (e) => {
-            state.bwEnabled = e.target.checked;
-            renderAllPages();
-        });
-
-        contrastSlider.addEventListener('input', (e) => {
-            state.contrast = parseInt(e.target.value, 10);
-            contrastVal.textContent = `${state.contrast}%`;
-            renderAllPages();
-        });
-
-        watermarkText.addEventListener('input', (e) => {
-            state.watermarkText = e.target.value;
-            renderAllPages();
-        });
-
-        function updateAutoFitButtonUI() {
-            if (state.autoFit) {
-                fitDiagonalBtn.className = 'font-mono text-[10px] px-2 py-0.5 rounded bg-emeraldNeon text-black font-bold transition-all';
-            } else {
-                fitDiagonalBtn.className = 'font-mono text-[10px] px-2 py-0.5 rounded bg-emeraldDim border border-emeraldNeon/50 text-emeraldNeon hover:bg-emeraldNeon hover:text-black transition-all';
-            }
-        }
-
-        fitDiagonalBtn.addEventListener('click', () => {
-            state.autoFit = !state.autoFit;
-            if (state.autoFit && state.pattern !== 'single') {
-                state.pattern = 'single';
-                patternSingleBtn.className = 'pattern-btn active px-3 py-2 rounded-xl text-xs font-medium border border-emeraldNeon bg-emeraldDim text-emeraldNeon transition-all';
-                patternTiledBtn.className = 'pattern-btn px-3 py-2 rounded-xl text-xs font-medium border border-borderDark bg-surface text-gray-400 hover:text-white transition-all';
-            }
-            updateAutoFitButtonUI();
-            if (!state.autoFit) {
-                sizeVal.textContent = `${state.fontSize} px`;
-            }
-            renderAllPages();
-        });
-
-        multiLineToggle.addEventListener('change', (e) => {
-            state.multiLine = e.target.checked;
-            renderAllPages();
-        });
-
-        patternSingleBtn.addEventListener('click', () => {
-            state.pattern = 'single';
-            patternSingleBtn.className = 'pattern-btn active px-3 py-2 rounded-xl text-xs font-medium border border-emeraldNeon bg-emeraldDim text-emeraldNeon transition-all';
-            patternTiledBtn.className = 'pattern-btn px-3 py-2 rounded-xl text-xs font-medium border border-borderDark bg-surface text-gray-400 hover:text-white transition-all';
-            renderAllPages();
-        });
-
-        patternTiledBtn.addEventListener('click', () => {
-            state.pattern = 'tiled';
-            state.autoFit = false;
-            updateAutoFitButtonUI();
-            sizeVal.textContent = `${state.fontSize} px`;
-            patternTiledBtn.className = 'pattern-btn active px-3 py-2 rounded-xl text-xs font-medium border border-emeraldNeon bg-emeraldDim text-emeraldNeon transition-all';
-            patternSingleBtn.className = 'pattern-btn px-3 py-2 rounded-xl text-xs font-medium border border-borderDark bg-surface text-gray-400 hover:text-white transition-all';
-            renderAllPages();
-        });
-
-        sizeSlider.addEventListener('input', (e) => {
-            state.autoFit = false;
-            updateAutoFitButtonUI();
-            const val = parseInt(e.target.value, 10);
-            state.fontSize = val;
-            sizeVal.textContent = `${val} px`;
-            renderAllPages();
-        });
-    </script>
 </body>
 </html>

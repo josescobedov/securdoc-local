@@ -1,0 +1,16 @@
+{
+  "name": "securdoc-local-tools",
+  "private": true,
+  "description": "Herramientas de construcción. No se necesitan para usar la app: los archivos generados ya están en assets/ y vendor/.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "esbuild": "0.28.2",
+    "jspdf": "4.2.1",
+    "pdfjs-dist": "6.5.438",
+    "tailwindcss": "3.4.19"
+  }
+}
